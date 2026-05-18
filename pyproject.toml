@@ -1,0 +1,34 @@
+[project]
+name = "datransform"
+version = "0.1.0"
+description = "Populate / transform the master product spreadsheet that the asset_pipeline reads from. Shares Google Sheets + Drive auth with asset_pipeline via the asset-sdk package."
+requires-python = ">=3.12"
+dependencies = [
+    # Sister project. Gives us:
+    #   from asset_sdk.adapters.sheets import read_rows, write_report, get_spreadsheet_title
+    #   from asset_sdk.adapters import drive
+    #   from asset_sdk.config import PipelineConfig, CsvConfig, InputPaths
+    # Auth is shared — same GOOGLE_OAUTH_CREDENTIALS env var, same cached
+    # token, same OAuth scope. If you're already logged in for asset_pipeline,
+    # you don't need to re-auth here.
+    "asset-sdk",
+    # CLI niceties — match the asset_pipeline CLI's look-and-feel.
+    "typer>=0.12",
+    "rich>=13.0",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+datra = "datransform.main:app"
+
+[tool.uv.sources]
+# Editable install — changes to asset_sdk are visible here without
+# reinstall. Path is relative to this pyproject.toml.
+asset-sdk = { path = "../asset_pipeline/packages/sdk", editable = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/datransform"]
